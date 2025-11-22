@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>ULGI PRO | Ең Дәл 24h/7d Болжам</title> 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  /* СТИЛЬДЕР */
+  :root {
+    --bg: #0b1121;
+    --card-bg: #151e32;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --text: #ffffff;
+    --glass: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  body {
+    margin: 0; font-family: 'Inter', sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; padding-bottom: 50px;
+  }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 15px; }
+
+  /* 1. HERO HEADER */
+  .hero-section {
+    position: relative; height: 200px; border-radius: 24px; overflow: hidden;
+    margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .hero-img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s; }
+  .hero-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to top, rgba(11, 17, 33, 1), transparent);
+    display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
+  }
+  
+  /* САҒАТ ЖӘНЕ ҚАЛА */
+  .top-clock-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .hero-city { 
+    background: rgba(56, 189, 248, 0.2); backdrop-filter: blur(4px);
+    padding: 5px 12px; border-radius: 20px; width: fit-content;
+    font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase;
+  }
+  .hero-clock { 
+    font-size: 28px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.5); 
+  }
+  .bottom-date-row { text-align: right; }
+  .hero-date { font-size: 12px; opacity: 0.8; text-transform: uppercase; }
+
+  /* 2. НЕГІЗГІ АУА РАЙЫ */
+  .main-temp-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 10px; }
+  .big-temp { font-size: 86px; font-weight: 800; line-height: 1; }
+  .big-icon { font-size: 70px; filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.3)); }
+  .condition-text { font-size: 20px; font-weight: 700; color: var(--gold); margin-bottom: 15px; padding-left: 10px; text-transform: uppercase;}
+
+  /* Түсіндірме */
+  .explain-card {
+    background: rgba(15, 23, 42, 0.6); border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 15px; margin-bottom: 25px;
+    font-size: 13px; line-height: 1.4; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+  .explain-detail { display: block; margin-top: 8px; font-size: 12px; opacity: 0.8; color: var(--gold); }
+
+  /* 3. СТАТИСТИКА (4 ТОР) - Hint-тер қайта қосылды */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 30px; }
+  .stat-card {
+    background: var(--card-bg); border-radius: 18px; padding: 15px;
+    text-align: center; border: var(--glass);
+  }
+  .stat-label { font-size: 10px; text-transform: uppercase; opacity: 0.6; margin-bottom: 5px; }
+  .stat-value { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .stat-hint { font-size: 10px; color: var(--gold); margin-top: 4px; } /* Hint-тер */
+
+  /* 4. 24 САҒАТ */
+  .section-title { font-size: 12px; font-weight: 800; color: var(--gold); text-transform: uppercase; margin-bottom: 15px; margin-left: 5px;}
+  .hourly-scroll {
+    display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; margin-bottom: 25px;
+  }
+  .hourly-scroll::-webkit-scrollbar { display: none; }
+  .h-item {
+    min-width: 65px; background: var(--card-bg); /* Сәл кеңірек */
+    border-radius: 14px; padding: 10px 5px; text-align: center;
+  }
+  .h-time { font-size: 10px; opacity: 0.7; margin-bottom: 5px; }
+  .h-temp { font-size: 15px; font-weight: 700; }
+  .h-wind-rain { font-size: 9px; opacity: 0.6; margin-top: 3px; }
+
+  /* 5. 7 КҮН */
+  .daily-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .d-name { width: 30%; font-weight: 600; font-size: 14px; }
+  .d-icon { width: 15%; text-align: center; font-size: 18px; }
+  .d-temp { width: 30%; text-align: right; font-weight: 700; color: var(--accent); }
+  .d-wind-rain { width: 25%; text-align: right; font-size: 11px; opacity: 0.6; } /* Жел және Жауын */
+
+  /* ДАНАЛЫҚ */
+  .wisdom-clean {
+    margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 20px; text-align: center; margin-bottom: 30px;
+  }
+  .w-icon { font-size: 16px; color: var(--gold); margin-bottom: 8px; }
+  .w-quote { font-style: italic; font-size: 12px; opacity: 0.8; margin-bottom: 5px; }
+  .w-auth { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--accent); }
+
+  /* 7. ГРАФИКТЕР (Ең астында, ашық) */
+  .charts-area { margin-top: 20px; } 
+  .chart-container {
+    height: 200px; background: var(--card-bg);
+    border-radius: 16px; padding: 15px; margin-bottom: 15px;
+  }
+
+  .footer { 
+    text-align: center; font-size: 10px; opacity: 0.5; margin-top: 30px; 
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <div class="hero-section">
+      <img id="heroImg" class="hero-img" src="" alt="Sky">
+      <div class="hero-overlay">
+        
+        <div class="top-clock-row">
+            <div class="hero-city"><i class="fas fa-map-marker-alt"></i> Баян-Өлгий</div>
+            <div id="clock" class="hero-clock">--:--</div>
+        </div>
+
+        <div class="bottom-date-row">
+             <div id="date" class="hero-date">...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-temp-box">
+      <div id="temp" class="big-temp">--°</div>
+      <div id="icon" class="big-icon">☁️</div>
+    </div>
+    <div id="cond" class="condition-text">...</div>
+
+    <div class="explain-card">
+      <i class="fas fa-info-circle" style="color:var(--accent); margin-right:5px;"></i>
+      <span id="explain">Деректер жүктелуде...</span>
+      <span id="tempFeel" class="explain-detail"></span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">ЖЕЛ</div>
+        <div id="wind" class="stat-value">--</div>
+        <div id="windH" class="stat-hint"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ЫЛҒАЛ</div>
+        <div id="hum" class="stat-value">--</div>
+        <div id="humH" class="stat-hint"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ҚАР</div>
+        <div id="snow" class="stat-value">--</div>
+        <div id="snowH" class="stat-hint"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ЖАУЫН</div>
+        <div id="rain" class="stat-value">--</div>
+        <div id="rainH" class="stat-hint"></div>
+      </div>
+    </div>
+
+    <div class="section-title">24 Сағаттық Болжам</div>
+    <div id="hourly" class="hourly-scroll"></div>
+
+    <div class="section-title">7 Күндік Болжам</div>
+    <div id="daily" class="daily-list"></div>
+
+    <div class="wisdom-clean">
+      <div class="w-icon"><i class="fas fa-pen-nib"></i></div>
+      <div id="qText" class="w-quote">"..."</div>
+      <div id="qAuth" class="w-auth">--</div>
+    </div>
+
+    <div id="chartsArea" class="charts-area">
+      <div class="section-title" style="margin-left:0; margin-top:0;">Толық Графиктер</div>
+      <div class="chart-container">
+        <canvas id="weatherChart"></canvas>
+      </div>
+      
+      <div class="stat-card" style="display:flex; justify-content:space-between;">
+         <span>🌅 Күннің шығуы: <span id="sunrise">--:--</span></span>
+         <span>🌇 Күннің батуы: <span id="sunset">--:--</span></span>
+      </div>
+    </div>
+
+    <div class="footer">ULGI PRO: Деректер ICON & ECMWF негізінде</div>
+  </div>
+
+<script>
+const LAT = 48.9707;
+const LON = 89.9678;
+
+/* СУРЕТТЕР */
+const IMAGES = {
+  snow: "https://images.unsplash.com/photo-1483664852095-d6cc68707056?q=80&w=800&fit=crop",
+  rain: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=800&fit=crop",
+  clear: "https://images.unsplash.com/photo-1605218439356-eece5cb70077?q=80&w=800&fit=crop",
+  cloud: "https://images.unsplash.com/photo-1534088568595-a066f4d98c73?q=80&w=800&fit=crop",
+  night: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?q=80&w=800&fit=crop"
+};
+
+/* ДАНАЛЫҚ */
+const QUOTES = [
+  {a:"Майк Тайсон", q:"Ауыздан бір пергенше, бәрінің жоспары мықты."},
+  {a:"Абай", q:"Еңбек етсең ерінбей, тояды қарның тіленбей."},
+  {a:"Момышұлы", q:"Тәртіпке бағынған құл болмайды."},
+];
+
+const UI = {
+  hero: document.getElementById('heroImg'), clock: document.getElementById('clock'), date: document.getElementById('date'),
+  temp: document.getElementById('temp'), icon: document.getElementById('icon'), cond: document.getElementById('cond'),
+  explain: document.getElementById('explain'), tempFeel: document.getElementById('tempFeel'),
+  wind: document.getElementById('wind'), wH: document.getElementById('windH'),
+  hum: document.getElementById('hum'), hH: document.getElementById('humH'),
+  snow: document.getElementById('snow'), sH: document.getElementById('snowH'),
+  rain: document.getElementById('rain'), rH: document.getElementById('rainH'),
+  hourly: document.getElementById('hourly'), daily: document.getElementById('daily'),
+  sunR: document.getElementById('sunrise'), sunS: document.getElementById('sunset')
+};
+
+// Уақыт
+setInterval(() => {
+  const now = new Date();
+  UI.clock.innerText = now.toLocaleTimeString('kk-KZ', {hour:'2-digit', minute:'2-digit'});
+  UI.date.innerText = now.toLocaleDateString('kk-KZ', {weekday:'long', day:'numeric', month:'long'}).toUpperCase();
+}, 1000);
+
+// Даналық
+const q = QUOTES[new Date().getDate() % QUOTES.length];
+document.getElementById('qText').innerText = `"${q.q}"`;
+document.getElementById('qAuth').innerText = q.a;
+
+
+async function init() {
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,is_day,relative_humidity_2m,precipitation,rain,snowfall,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,precipitation_sum,sunrise,sunset&timezone=auto`);
+    const data = await res.json();
+    const cur = data.current;
+    const hourlyData = data.hourly;
+    const dailyData = data.daily;
+
+    // 1. Header Image
+    let img = IMAGES.clear;
+    if(cur.is_day === 0) img = IMAGES.night;
+    else if(cur.snowfall > 0) img = IMAGES.snow;
+    else if(cur.precipitation > 0) img = IMAGES.rain;
+    else if(cur.weather_code > 2) img = IMAGES.cloud;
+    UI.hero.src = img;
+
+    // 2. Main Info
+    const temp = Math.round(cur.temperature_2m);
+    UI.temp.innerText = temp + '°';
+    const codes = {0:'Ашық', 1:'Бұлтты', 2:'Бұлтты', 3:'Түнерген', 45:'Тұман', 51:'Сіркіреу', 61:'Жаңбыр', 71:'Қар', 95:'Найзағай'};
+    const icons = {0:'☀️', 1:'🌤', 2:'☁️', 3:'☁️', 45:'🌫', 51:'🌧', 61:'🌧', 71:'❄️', 95:'⛈'};
+    UI.cond.innerText = codes[cur.weather_code] || 'Белгісіз';
+    UI.icon.innerText = icons[cur.weather_code] || '🌡';
+
+    // Түсініктеме
+    let exp = `Қазір Өлгийде ${temp}°C, ${codes[cur.weather_code].toLowerCase()}. `;
+    UI.explain.innerText = exp;
+    
+    // Температура сезімі
+    let tempFeelText = "Ауа райы: ";
+    if (temp < -20) tempFeelText += "Өте қатты суық";
+    else if (temp < 0) tempFeelText += "Суық";
+    else if (temp < 15) tempFeelText += "Қолайлы, салқын";
+    else tempFeelText += "Жылы";
+    UI.tempFeel.innerText = tempFeelText;
+
+
+    // 3. Статистика (Hint-термен)
+    const wind = cur.wind_speed_10m;
+    const hum = cur.relative_humidity_2m;
+    const snow = cur.snowfall || 0;
+    const rain = cur.precipitation || 0;
+
+    UI.wind.innerText = wind + ' м/с';
+    UI.windH.innerText = wind > 12 ? 'Қатты' : wind > 6 ? 'Орташа' : 'Әлсіз';
+
+    UI.hum.innerText = hum + '%';
+    UI.humH.innerText = hum > 80 ? 'Өте ылғалды' : hum > 50 ? 'Қалыпты' : 'Құрғақ';
+
+    UI.snow.innerText = snow + ' мм';
+    UI.snowH.innerText = snow > 5 ? 'Қалың' : snow > 0 ? 'Орташа' : 'Жоқ';
+
+    UI.rain.innerText = rain + ' мм';
+    UI.rainH.innerText = rain > 2 ? 'Қатты' : rain > 0 ? 'Әлсіз' : 'Жоқ';
+
+
+    // 4. 24 Сағат
+    let hH = '';
+    for(let i=0; i<24; i+=2) {
+       const t = hourlyData.time[i].split('T')[1].slice(0,5);
+       const tmp = Math.round(hourlyData.temperature_2m[i]);
+       const w = Math.round(hourlyData.wind_speed_10m[i]);
+       const p = hourlyData.precipitation_probability[i];
+       hH += `<div class="h-item">
+         <div class="h-time">${t}</div>
+         <div class="h-temp">${tmp}°</div>
+         <div class="h-wind-rain">${w} м/с / ${p}%</div>
+       </div>`;
+    }
+    UI.hourly.innerHTML = hH;
+
+    // 5. 7 Күн
+    let dH = '';
+    for(let i=0; i<7; i++){
+       const d = new Date(dailyData.time[i]).toLocaleDateString('kk-KZ',{weekday:'long'});
+       const max = Math.round(dailyData.temperature_2m_max[i]);
+       const min = Math.round(dailyData.temperature_2m_min[i]);
+       const w = Math.round(dailyData.wind_speed_10m_max[i]);
+       const ps = dailyData.precipitation_sum[i] || 0;
+       const ic = icons[dailyData.weather_code[i]] || '☁️';
+       
+       dH += `<div class="daily-item">
+         <div class="d-name">${d}</div>
+         <div class="d-icon">${ic}</div>
+         <div class="d-temp">${max}° / ${min}°</div>
+         <div class="d-wind-rain">${w} м/с / ${ps} мм</div>
+       </div>`;
+    }
+    UI.daily.innerHTML = dH;
+
+    // 7. График
+    UI.sunR.innerText = dailyData.sunrise[0].split('T')[1];
+    UI.sunS.innerText = dailyData.sunset[0].split('T')[1];
+    drawChart(hourlyData);
+
+  } catch(e) { console.error(e); }
+}
+
+function drawChart(hourly) {
+  const ctx = document.getElementById('weatherChart').getContext('2d');
+  const labels = hourly.time.slice(0, 24).map(t => t.split('T')[1].slice(0,2));
+  const temps = hourly.temperature_2m.slice(0, 24);
+  const rains = hourly.precipitation_probability.slice(0, 24);
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { type:'line', label:'Темп', data:temps, borderColor:'#fbbf24', borderWidth:2, tension:0.4, pointRadius:0, yAxisID:'y' },
+        { type:'bar', label:'Жауын ықт.', data:rains, backgroundColor:'#38bdf8', yAxisID:'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, plugins:{legend:{display:false}},
+      scales: { x:{grid:{display:false}, ticks:{color:'#fff'}}, y:{display:false}, y1:{display:false} }
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
